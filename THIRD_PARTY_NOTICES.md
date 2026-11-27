@@ -15,9 +15,11 @@
 ZenLink 是外部运行依赖，不包含在本仓库中，也没有复制其源代码：
 
 - Repository: https://github.com/zenvyzenshiro/zenlink
-- License: 请以其仓库当前 LICENSE 和发布说明为准
+- Creator: Zenvy Zenshiro (`@zenvyzenshiro`)
+- License: GPL-3.0，详见其仓库 LICENSE
+- Official releases: https://github.com/zenvyzenshiro/zenlink/releases
 
-用户需要自行从 ZenLink 官方仓库获取并安装它。
+用户可以自行从 ZenLink 官方仓库获取，也可以运行 `install.ps1 -DownloadZenLink` 下载官方便携版。下载的是第三方原始发布文件，本仓库不修改、不重新签名，也不把它当作本项目代码。
 
 ## qishui
 

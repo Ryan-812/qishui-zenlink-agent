@@ -1,5 +1,6 @@
 param(
-    [switch]$InstallPython
+    [switch]$InstallPython,
+    [switch]$DownloadZenLink
 )
 
 $ErrorActionPreference = 'Stop'
@@ -32,6 +33,23 @@ Write-Host '正在升级 pip...'
 & $venvPython -m pip install --upgrade pip
 Write-Host '正在安装项目依赖...'
 & $venvPython -m pip install -r requirements.txt
+
+if ($DownloadZenLink) {
+    $zenlinkDir = Join-Path $PSScriptRoot 'tools\ZenLink'
+    New-Item -ItemType Directory -Force -Path $zenlinkDir | Out-Null
+    Write-Host '正在读取 ZenLink 官方最新 Release...'
+    $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/zenvyzenshiro/zenlink/releases/latest' -Headers @{ 'User-Agent' = 'qishui-zenlink-agent-installer' }
+    $asset = $release.assets | Where-Object { $_.name -match 'Portable\.exe$' } | Select-Object -First 1
+    if (-not $asset) {
+        throw '未在 ZenLink 最新 Release 中找到 Portable.exe，请打开官方发布页手动下载。'
+    }
+    $zenlinkPath = Join-Path $zenlinkDir $asset.name
+    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zenlinkPath -UseBasicParsing
+    $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zenlinkPath).Hash
+    Write-Host ('ZenLink 已下载：' + $zenlinkPath) -ForegroundColor Green
+    Write-Host ('ZenLink SHA-256：' + $hash)
+    Write-Host '首次运行前请查看 SmartScreen 提示，并确认文件来自官方 Release。'
+}
 
 $appleService = Get-Service -ErrorAction SilentlyContinue |
     Where-Object { $_.DisplayName -match 'Apple Mobile Device|Apple Devices' -or $_.Name -match 'AppleMobileDevice' } |

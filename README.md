@@ -48,6 +48,14 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\install.ps1 -InstallPython
 ```
 
+如果希望安装器同时从 ZenLink 官方 Release 下载便携版：
+
+```powershell
+.\install.ps1 -InstallPython -DownloadZenLink
+```
+
+ZenLink 会保存到 `tools/ZenLink/`。安装器会打印下载文件的 SHA-256；ZenLink 未代码签名时，Windows 可能显示 SmartScreen 提示，请核对官方来源后再运行。
+
 安装器会创建 `.venv` 并安装 OCR、截图、键盘监听和 GUI 依赖。它不会替你输入 Apple ID、密码或验证码。
 
 ### 3. 先测试，不点击
