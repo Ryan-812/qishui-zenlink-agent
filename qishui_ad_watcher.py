@@ -34,6 +34,29 @@
 """
 
 import ctypes
+
+# 让 GetWindowRect 与 mss 使用同一套物理像素坐标，避免副屏缩放导致
+# ZenLink 投屏画面被截断。必须在创建/查询窗口前启用。
+try:
+    ctypes.windll.shcore.SetProcessDpiAwareness(2)  # Per-monitor DPI aware
+except Exception:
+    try:
+        ctypes.windll.user32.SetProcessDPIAware()
+    except Exception:
+        pass
+
+EMERGENCY_STOP_HOTKEY = 'ctrl+alt+f12'
+PAUSE_HOTKEY = 'ctrl+alt+f11'
+
+
+def set_agent_status(status: str):
+    """更新控制台标题，让用户明确知道当前是否由 Agent 接管。"""
+    try:
+        hwnd = ctypes.windll.kernel32.GetConsoleWindow()
+        if hwnd:
+            ctypes.windll.user32.SetWindowTextW(hwnd, f"汽水音乐自动领取 - {status}")
+    except Exception:
+        pass
 import io
 import logging
 import os
@@ -96,7 +119,7 @@ except ImportError:
 @dataclass
 class Config:
     # 窗口标题关键词（不区分大小写）—— 默认匹配"手机投屏"窗口
-    window_title: str = "投屏"
+    window_title: str = "ZenLink"
 
     # 扫描间隔（秒）—— 直播广告只有5秒倒计时，必须快
     scan_interval: float = 0.3
@@ -550,6 +573,9 @@ class AdWatcher:
     # ----------------------------------------------------------
     def click_at(self, x: int, y: int, desc: str = ""):
         """在屏幕绝对坐标点击，并在调试截图上标记点击位置"""
+        if not self.running:
+            logger.warning(f"已收到停止指令，跳过点击: {desc}")
+            return
         if self.config.dry_run:
             logger.info(f"[试运行] 点击: {desc} ({x}, {y})")
             return
@@ -612,6 +638,7 @@ class AdWatcher:
     def run(self):
         """主循环"""
         self.running = True
+        set_agent_status("Agent 接管中")
         self.stats['start_time'] = time.time()
 
         if not self.find_target_window():
@@ -628,7 +655,9 @@ class AdWatcher:
         logger.info("=" * 55)
         logger.info("  汽水音乐自动看广告脚本 已启动")
         if HAS_KEYBOARD:
-            logger.info("  按 ESC 键停止脚本")
+            logger.info("  Agent 接管中")
+            logger.info(f"  {EMERGENCY_STOP_HOTKEY} 紧急停止 / ESC 停止")
+            logger.info(f"  {PAUSE_HOTKEY} 暂停或恢复")
         else:
             logger.info("  按 Ctrl+C 停止脚本")
         if self.config.dry_run:
@@ -1005,17 +1034,27 @@ class AdWatcher:
         """停止脚本"""
         self.running = False
         self.paused = False
+        set_agent_status("已停止 - 鼠标控制已释放")
         logger.info("正在停止...")
 
     def pause(self):
         """暂停脚本"""
         self.paused = True
+        set_agent_status("已暂停 - Agent 暂停接管")
         logger.info("脚本已暂停")
 
     def resume(self):
         """恢复脚本"""
         self.paused = False
+        set_agent_status("Agent 接管中")
         logger.info("脚本已恢复运行")
+
+    def toggle_pause(self):
+        """切换暂停/恢复状态"""
+        if self.paused:
+            self.resume()
+        else:
+            self.pause()
 
 
 # ============================================================
@@ -1153,6 +1192,8 @@ def main():
     # 设置 ESC 热键
     if HAS_KEYBOARD:
         keyboard.add_hotkey('esc', lambda: watcher.stop())
+        keyboard.add_hotkey(EMERGENCY_STOP_HOTKEY, lambda: watcher.stop())
+        keyboard.add_hotkey(PAUSE_HOTKEY, lambda: watcher.toggle_pause())
     else:
         logger.warning("未安装 keyboard 模块，使用 Ctrl+C 停止")
 
@@ -1161,6 +1202,10 @@ def main():
         watcher.run()
     except KeyboardInterrupt:
         watcher.stop()
+    finally:
+        if HAS_KEYBOARD:
+            keyboard.unhook_all()
+        set_agent_status("已停止 - 鼠标控制已释放")
 
 
 if __name__ == '__main__':

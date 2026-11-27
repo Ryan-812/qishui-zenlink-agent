@@ -1,5 +1,6 @@
 __pycache__/
 *.pyc
+.venv/
 debug_screenshots/
 *.log
 gui_config.json
@@ -8,4 +9,3 @@ build/
 *.spec
 dist.zip
 .uploads/
-.venv/

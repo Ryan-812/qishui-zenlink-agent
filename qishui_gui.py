@@ -410,7 +410,7 @@ class QishuiGUI(QMainWindow):
 
         # --- 基本设置 ---
         g = add_group("基本设置")
-        add_row(g, "window_title", "窗口标题关键词", "投屏窗口标题（如：投屏、手机投屏），勿填'汽水'否则会匹配到本程序窗口", "str")
+        add_row(g, "window_title", "窗口标题关键词", "默认匹配 ZenLink 窗口；也可填写其他投屏窗口标题", "str")
         add_row(g, "scan_interval", "扫描间隔(秒)", "越小越灵敏，直播倒计时需快", "double")
         add_row(g, "max_ads", "广告数量上限", "0=无限，达到后自动暂停", "int")
         add_row(g, "ad_timeout", "广告超时(秒)", "超过此时间未完成则放弃", "int")

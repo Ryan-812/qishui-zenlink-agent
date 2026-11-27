@@ -1,7 +1,11 @@
 ﻿@echo off
 chcp 65001 >nul 2>&1
 cd /d "%~dp0"
-set "PYTHON=C:\Users\Administrator\AppData\Roaming\TRAE SOLO CN\ModularData\ai-agent\vm\tools\python\python.exe"
+if exist ".venv\Scripts\python.exe" (
+    set "PYTHON=.venv\Scripts\python.exe"
+) else (
+    set "PYTHON=python"
+)
 title 汽水音乐自动看广告 - GUI
 "%PYTHON%" -X utf8 qishui_gui.py
 if errorlevel 1 (
